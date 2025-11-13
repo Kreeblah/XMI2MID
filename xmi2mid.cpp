@@ -39,6 +39,42 @@
 #include <cstdint>
 #include <iostream>
 
+#if defined(__APPLE__)
+
+// Mac OS X / Darwin features
+#include <libkern/OSByteOrder.h>
+#define _byteswap_ulong(x) OSSwapInt32(x)
+#define _byteswap_ushort(x) OSSwapInt16(x)
+
+#elif defined(__sun) || defined(sun)
+
+#include <sys/byteorder.h>
+#define _byteswap_ulong(x) BSWAP_32(x)
+#define _byteswap_ushort(x) BSWAP_16(x)
+
+#elif defined(__FreeBSD__)
+
+#include <sys/endian.h>
+#define _byteswap_ulong(x) bswap32(x)
+#define _byteswap_ushort(x) bswap16(x)
+
+#elif defined(__OpenBSD__)
+
+#include <sys/types.h>
+#define _byteswap_ulong(x) swap32(x)
+#define _byteswap_ushort(x) swap16(x)
+
+#elif defined(__NetBSD__)
+
+#include <sys/types.h>
+#include <machine/bswap.h>
+#if defined(__BSWAP_RENAME) && !defined(__bswap_32)
+#define _byteswap_ulong(x) bswap32(x)
+#define _byteswap_ushort(x) bswap16(x)
+#endif
+
+#endif
+
 std::vector<uint8_t> xmiConverter(const std::vector<uint8_t> &xmi)
 {
     //
